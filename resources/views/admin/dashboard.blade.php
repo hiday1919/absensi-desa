@@ -15,12 +15,24 @@
             <span class="font-bold text-base sm:text-lg block leading-tight">Admin Absensi Desa</span>
             <span class="text-[11px] text-emerald-100">{{ $pengaturan->nama_kantor }}</span>
         </div>
-        <form action="{{ route('logout') }}" method="POST">
-            @csrf
-            <button class="bg-emerald-800 hover:bg-emerald-900 px-3.5 py-1.5 rounded-lg text-xs font-medium transition">
-                Keluar
-            </button>
-        </form>
+        <div class="flex items-center gap-2">
+            <a href="{{ route('admin.profil.edit') }}"
+                class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/20 px-3 py-1.5 rounded-lg text-xs font-medium transition">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                </svg>
+                <span>Akun</span>
+            </a>
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button
+                    class="bg-emerald-800 hover:bg-emerald-900 px-3.5 py-1.5 rounded-lg text-xs font-medium transition">
+                    Keluar
+                </button>
+            </form>
+        </div>
     </nav>
 
     <div class="max-w-5xl mx-auto p-4 sm:p-6 space-y-5 sm:space-y-6">

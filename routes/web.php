@@ -4,6 +4,7 @@ use App\Http\Controllers\AbsensiController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProfilAdminController;
 
 Route::get('/', fn () => redirect('/login'));
 
@@ -24,6 +25,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/pegawai/{user}/cetak-qr', [AdminController::class, 'cetakQr'])->name('admin.pegawai.qr');
     Route::post('/admin/pegawai/{user}/download-qr', [AdminController::class, 'downloadQr'])->name('admin.pegawai.download-qr');
     Route::delete('/admin/pegawai/{user}', [AdminController::class, 'destroyPegawai'])->name('admin.pegawai.destroy');
+    Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/profil', [ProfilAdminController::class, 'edit'])->name('profil.edit');
+    Route::put('/profil', [ProfilAdminController::class, 'update'])->name('profil.update');
+});
 
     // Halaman Scan Pegawai
     Route::get('/absen', [AbsensiController::class, 'index'])->name('absen.index');
