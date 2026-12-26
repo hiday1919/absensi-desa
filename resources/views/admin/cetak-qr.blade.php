@@ -274,42 +274,38 @@
         }
 
         async function aksiDownload(event) {
-        buatRipple(event, false);
+            buatRipple(event, false);
 
-        const sourceCanvas = qrContainer.querySelector("canvas");
-        const sourceImg = qrContainer.querySelector("img");
-        const sumberQr = sourceCanvas || (sourceImg && sourceImg.complete ? sourceImg : null);
+            const sourceCanvas = qrContainer.querySelector("canvas");
+            const sourceImg = qrContainer.querySelector("img");
+            const sumberQr = sourceCanvas || (sourceImg && sourceImg.complete ? sourceImg : null);
 
-        if (!sumberQr) {
-            alert("QR Code masih dimuat, coba tekan Download sekali lagi.");
-            return;
-        }
-
-        setStatusTombol("loading");
-        const canvas = buatKanvasKartu(sumberQr);
-        const namaFile = @json('QR-' . \Illuminate\Support\Str::slug($user->name) . '.png');
-        const isAndroidWebView = /Android/i.test(navigator.userAgent) && /; wv\)/i.test(navigator.userAgent);
-
-        try {
-            if (isAndroidWebView) {
-                // Jika dibuka dari APK Android, arahkan unduhan langsung ke browser Chrome
-                await unduhViaChrome(canvas.toDataURL("image/png"));
-            } else {
-                // Jika dibuka di browser HP maupun laptop, langsung unduh file PNG tanpa menu berbagi
-                const link = document.createElement("a");
-                link.href = canvas.toDataURL("image/png");
-                link.download = namaFile;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+            if (!sumberQr) {
+                alert("QR Code masih dimuat, coba tekan Download sekali lagi.");
+                return;
             }
-            setStatusTombol("done");
-        } catch (e) {
-            setStatusTombol("reset");
-            alert("Gagal mengunduh QR Code: " + e.message);
-        }
-        }
-        }, "image/png");
+
+            setStatusTombol("loading");
+            const canvas = buatKanvasKartu(sumberQr);
+            const namaFile = @json('QR-' . \Illuminate\Support\Str::slug($user->name) . '.png');
+            const isAndroidWebView = /Android/i.test(navigator.userAgent) && /; wv\)/i.test(navigator.userAgent);
+
+            try {
+                if (isAndroidWebView) {
+                    await unduhViaChrome(canvas.toDataURL("image/png"));
+                } else {
+                    const link = document.createElement("a");
+                    link.href = canvas.toDataURL("image/png");
+                    link.download = namaFile;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }
+                setStatusTombol("done");
+            } catch (e) {
+                setStatusTombol("reset");
+                alert("Gagal mengunduh QR Code: " + e.message);
+            }
         }
     </script>
 </body>
