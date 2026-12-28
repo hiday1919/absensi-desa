@@ -163,6 +163,13 @@
             correctLevel: QRCode.CorrectLevel.H
         });
 
+        function isAplikasiApk() {
+            const adaCapacitor = typeof window.Capacitor !== "undefined" &&
+                (!window.Capacitor.isNativePlatform || window.Capacitor.isNativePlatform());
+            const adaWebView = /Android/i.test(navigator.userAgent) && /; wv\)/i.test(navigator.userAgent);
+            return adaCapacitor || adaWebView;
+        }
+
         function buatRipple(event, dark = false) {
             const btn = event.currentTarget;
             const rect = btn.getBoundingClientRect();
@@ -180,13 +187,6 @@
             buatRipple(event, true);
             setTimeout(() => {
                 window.location.href = "{{ route('admin.dashboard') }}";
-            }, 180);
-        }
-
-        function aksiCetak(event) {
-            buatRipple(event, false);
-            setTimeout(() => {
-                window.print();
             }, 180);
         }
 
@@ -247,7 +247,8 @@
             return canvas;
         }
 
-        async function unduhViaChrome(dataUrl) {
+        async function bukaDiBrowserHp(dataUrl, modeCetak = false) {
+            const namaFile = @json('QR-' . \Illuminate\Support\Str::slug($user->name) . '.png');
             const res = await fetch("{{ route('admin.pegawai.download-qr', $user->id, false) }}", {
                 method: "POST",
                 headers: {
@@ -256,7 +257,9 @@
                     "Accept": "application/json"
                 },
                 body: JSON.stringify({
-                    image_data: dataUrl
+                    image_data: dataUrl,
+                    filename: namaFile,
+                    mode: modeCetak ? "cetak" : "download"
                 })
             });
 
@@ -265,12 +268,14 @@
                 url
             } = await res.json();
 
-            if (/Android/i.test(navigator.userAgent)) {
-                const bersih = url.replace(/^https?:\/\//, "");
-                window.location.href = `intent://${bersih}#Intent;scheme=https;package=com.android.chrome;end`;
-            } else {
-                window.location.href = url;
+            if (modeCetak) {
+                alert(
+                "Kartu QR akan dibuka di browser HP. Tekan ikon titik tiga (⋮) > Bagikan > Cetak untuk mencetak.");
             }
+
+            const bersih = url.replace(/^https?:\/\//, "");
+            window.location.href =
+                `intent://${bersih}#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(url)};end`;
         }
 
         async function aksiDownload(event) {
@@ -288,11 +293,10 @@
             setStatusTombol("loading");
             const canvas = buatKanvasKartu(sumberQr);
             const namaFile = @json('QR-' . \Illuminate\Support\Str::slug($user->name) . '.png');
-            const isAndroidWebView = /Android/i.test(navigator.userAgent) && /; wv\)/i.test(navigator.userAgent);
 
             try {
-                if (isAndroidWebView) {
-                    await unduhViaChrome(canvas.toDataURL("image/png"));
+                if (isAplikasiApk()) {
+                    await bukaDiBrowserHp(canvas.toDataURL("image/png"), false);
                 } else {
                     const link = document.createElement("a");
                     link.href = canvas.toDataURL("image/png");
@@ -306,6 +310,38 @@
                 setStatusTombol("reset");
                 alert("Gagal mengunduh QR Code: " + e.message);
             }
+        }
+
+        async function aksiCetak(event) {
+            buatRipple(event, false);
+
+            if (window.AndroidPrint && typeof window.AndroidPrint.printPage === "function") {
+                window.AndroidPrint.printPage();
+                return;
+            }
+
+            if (isAplikasiApk()) {
+                const sourceCanvas = qrContainer.querySelector("canvas");
+                const sourceImg = qrContainer.querySelector("img");
+                const sumberQr = sourceCanvas || (sourceImg && sourceImg.complete ? sourceImg : null);
+
+                if (!sumberQr) {
+                    alert("QR Code masih dimuat, coba tekan Cetak sekali lagi.");
+                    return;
+                }
+
+                try {
+                    const canvas = buatKanvasKartu(sumberQr);
+                    await bukaDiBrowserHp(canvas.toDataURL("image/png"), true);
+                } catch (e) {
+                    alert("Gagal menyiapkan halaman cetak: " + e.message);
+                }
+                return;
+            }
+
+            setTimeout(() => {
+                window.print();
+            }, 180);
         }
     </script>
 </body>
