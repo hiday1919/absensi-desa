@@ -164,9 +164,9 @@
         });
 
         function isAplikasiApk() {
-            const adaCapacitor = typeof window.Capacitor !== "undefined" &&
-                (!window.Capacitor.isNativePlatform || window.Capacitor.isNativePlatform());
-            const adaWebView = /Android/i.test(navigator.userAgent) && /; wv\)/i.test(navigator.userAgent);
+            const ua = navigator.userAgent || "";
+            const adaCapacitor = typeof window.Capacitor !== "undefined";
+            const adaWebView = /Android/i.test(ua) && (/; wv\)/i.test(ua) || /Version\/\d+\.\d+/i.test(ua));
             return adaCapacitor || adaWebView;
         }
 
@@ -270,7 +270,8 @@
 
             if (modeCetak) {
                 alert(
-                "Kartu QR akan dibuka di browser HP. Tekan ikon titik tiga (⋮) > Bagikan > Cetak untuk mencetak.");
+                    "Kartu QR akan dibuka di browser HP. Tekan ikon titik tiga (⋮) > Bagikan > Cetak untuk mencetak."
+                    );
             }
 
             const bersih = url.replace(/^https?:\/\//, "");
